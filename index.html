@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Co-Founder Gap Audit — VentureOS AI</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@300;400;500&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --teal: #1D9E75; --teal-dark: #0F6E56; --teal-light: #E1F5EE;
+    --amber: #EF9F27; --bg: #F7F6F2; --surface: #fff;
+    --text: #1a1a1a; --muted: #6b6b6b; --border: #e8e4dc;
+  }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.6; }
+  .topbar { background: var(--teal-dark); padding: 10px 32px; display: flex; align-items: center; justify-content: space-between; }
+  .topbar-brand { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; color: #fff; letter-spacing: .08em; text-transform: uppercase; }
+  .topbar-tag { font-size: 11px; color: rgba(255,255,255,.6); letter-spacing: .05em; }
+  .hero { background: var(--teal-dark); padding: 56px 32px 48px; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; right: -80px; top: -80px; width: 400px; height: 400px; border-radius: 50%; background: rgba(255,255,255,.04); }
+  .hero-eyebrow { font-size: 11px; font-weight: 500; letter-spacing: .15em; text-transform: uppercase; color: var(--teal-light); margin-bottom: 16px; opacity: .8; }
+  .hero h1 { font-family: 'Syne', sans-serif; font-size: clamp(32px, 5vw, 52px); font-weight: 800; color: #fff; line-height: 1.1; margin-bottom: 16px; max-width: 640px; }
+  .hero h1 em { font-style: normal; color: var(--amber); }
+  .hero p { font-size: 16px; color: rgba(255,255,255,.72); max-width: 520px; line-height: 1.7; }
+  .main { max-width: 780px; margin: 0 auto; padding: 40px 24px 80px; }
+  .card { background: var(--surface); border-radius: 16px; border: 1px solid var(--border); padding: 32px; margin-bottom: 20px; }
+  .card-label { font-size: 10px; font-weight: 600; letter-spacing: .15em; text-transform: uppercase; color: var(--teal); margin-bottom: 12px; }
+  .card h2 { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+  .card p { font-size: 14px; color: var(--muted); line-height: 1.7; margin-bottom: 16px; }
+  label { display: block; font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 8px; }
+  textarea, select, input[type="text"] { width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-family: 'Inter', sans-serif; font-size: 14px; color: var(--text); background: var(--bg); transition: border-color .2s; appearance: none; }
+  textarea { min-height: 100px; resize: vertical; line-height: 1.6; }
+  textarea:focus, select:focus, input:focus { outline: none; border-color: var(--teal); background: #fff; }
+  textarea::placeholder { color: #aaa; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .field { margin-top: 16px; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 28px; background: var(--teal); color: #fff; border: none; border-radius: 10px; font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; transition: background .2s, transform .1s; margin-top: 20px; }
+  .btn:hover { background: var(--teal-dark); } .btn:active { transform: scale(.98); } .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .loading { display: none; align-items: center; gap: 12px; padding: 20px; background: var(--teal-light); border-radius: 10px; margin-top: 20px; font-size: 14px; color: var(--teal-dark); }
+  .loading.active { display: flex; }
+  .spinner { width: 20px; height: 20px; border: 2px solid var(--teal-light); border-top-color: var(--teal); border-radius: 50%; animation: spin .8s linear infinite; flex-shrink: 0; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .result { display: none; margin-top: 24px; border: 1.5px solid var(--teal); border-radius: 14px; overflow: hidden; }
+  .result.active { display: block; }
+  .result-header { background: var(--teal); padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; }
+  .result-header-left { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: #fff; }
+  .result-header-right { font-size: 11px; color: rgba(255,255,255,.7); }
+  .result-body { padding: 24px; background: #fff; }
+  .result-body pre { white-space: pre-wrap; font-family: 'Inter', sans-serif; font-size: 14px; line-height: 1.8; color: var(--text); }
+  .actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .btn-secondary { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border: 1.5px solid var(--border); background: var(--bg); border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; color: var(--text); transition: border-color .2s, background .2s; }
+  .btn-secondary:hover { border-color: var(--teal); background: var(--teal-light); color: var(--teal-dark); }
+  .error { background: #FEF2F2; border: 1px solid #FCA5A5; border-radius: 10px; padding: 16px; margin-top: 16px; color: #B91C1C; font-size: 14px; display: none; }
+  .error.active { display: block; }
+  .footer { text-align: center; padding: 40px 24px; border-top: 1px solid var(--border); }
+  .footer p { font-size: 12px; color: var(--muted); } .footer a { color: var(--teal); text-decoration: none; }
+  @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } .hero { padding: 40px 20px 36px; } .card { padding: 20px; } .main { padding: 24px 16px 60px; } }
+</style>
+</head>
+<body>
+<div class="topbar"><span class="topbar-brand">VentureOS AI</span><span class="topbar-tag">Free AI Tool · Co-Founder Gap Audit</span></div>
+<div class="hero">
+  <div class="hero-eyebrow">Free AI Tool · VentureOS AI</div>
+  <h1>Find the <em>invisible gaps</em> in your solo-built business — before they find you.</h1>
+  <p>36% of startups are now solo-founded. This audit identifies exactly where you are making expert-level decisions without expert-level knowledge — and what to close first.</p>
+</div>
+<div class="main">
+  <div class="card">
+    <div class="card-label">Your business</div>
+    <h2>Tell us about what you're building and how far you've got</h2>
+    <p>The audit covers four Gap zones: legal structure, brand positioning, pricing architecture, and operational infrastructure. Be honest about what you have and haven't done yet.</p>
+    <div class="field"><label for="business">What does your business do?</label>
+    <textarea id="business" placeholder="e.g. I provide social media management services to independent restaurants. I handle their Instagram, Facebook, and Google Business profiles and create content for them monthly."></textarea></div>
+    <div class="form-grid">
+      <div><label for="stage">Current stage</label>
+      <select id="stage">
+        <option value="just an idea — nothing built yet">Just an idea — nothing built yet</option>
+        <option value="in the process of building / setting up">Setting up — building now</option>
+        <option value="live but pre-revenue">Live but pre-revenue</option>
+        <option value="trading — first customers">Trading with first customers</option>
+        <option value="growing — established customers">Growing — established customers</option>
+      </select></div>
+      <div><label for="location">Where are you based?</label>
+      <input type="text" id="location" placeholder="e.g. Manchester, UK"></div>
+    </div>
+    <div class="field"><label for="structure">How is your business legally structured?</label>
+    <select id="structure">
+      <option value="not registered yet — sole trader by default">Not registered yet</option>
+      <option value="sole trader">Sole trader</option>
+      <option value="limited company">Limited company (Ltd)</option>
+      <option value="LLC or equivalent">LLC or equivalent</option>
+      <option value="not sure">Not sure</option>
+    </select></div>
+    <div class="field"><label for="pricing">How did you set your prices?</label>
+    <input type="text" id="pricing" placeholder="e.g. I looked at what competitors charge and priced slightly below, or I just picked a number that felt fair"></div>
+    <div class="field"><label for="operations">What operational documents do you have in place?</label>
+    <input type="text" id="operations" placeholder="e.g. I have a basic contract template, or nothing formal yet, or terms on my website"></div>
+    <button class="btn" id="auditBtn" onclick="runAudit()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      Audit my Co-Founder Gap
+    </button>
+  </div>
+  <div class="loading" id="loading"><div class="spinner"></div><span id="loadingText">Auditing your business across all four Gap zones...</span></div>
+  <div class="error" id="error"></div>
+  <div class="result" id="result">
+    <div class="result-header"><span class="result-header-left">Your Co-Founder Gap Audit</span><span class="result-header-right" id="rts"></span></div>
+    <div class="result-body"><pre id="resultText"></pre>
+      <div class="actions">
+        <button class="btn-secondary" onclick="copyRes()">📋 Copy audit</button>
+        <button class="btn-secondary" onclick="resetForm()">↩ Audit another business</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="footer"><p>Powered by <a href="https://ventureosai.com" target="_blank">VentureOS AI</a> · From idea to live business in minutes · <a href="https://ventureosai.com" target="_blank">ventureosai.com</a></p></div>
+<script>
+const msgs = ["Auditing your business across all four Gap zones...","Assessing your legal structure risk...","Evaluating your brand positioning...","Analysing your pricing architecture...","Checking your operational infrastructure..."];
+let mi;
+async function runAudit() {
+  const business = document.getElementById('business').value.trim();
+  const stage = document.getElementById('stage').value;
+  const location = document.getElementById('location').value.trim() || 'not specified';
+  const structure = document.getElementById('structure').value;
+  const pricing = document.getElementById('pricing').value.trim() || 'not described';
+  const operations = document.getElementById('operations').value.trim() || 'not described';
+  if (!business || business.length < 20) { showErr('Please describe your business in at least a sentence so the audit is meaningful.'); return; }
+  clearErr(); showLoad(); document.getElementById('auditBtn').disabled = true; document.getElementById('result').classList.remove('active');
+  let idx = 0; mi = setInterval(() => { idx = (idx+1)%msgs.length; document.getElementById('loadingText').textContent = msgs[idx]; }, 2000);
+  const prompt = `You are a founding team strategist, business structure specialist, and brand positioning expert. Conduct a rigorous Co-Founder Gap Audit across four zones. Be specific and honest — this founder's business success depends on accurate diagnosis.
+
+Business profile:
+- What they do: ${business}
+- Stage: ${stage}
+- Location: ${location}
+- Legal structure: ${structure}
+- How they set prices: ${pricing}
+- Operational documents in place: ${operations}
+
+Produce a Co-Founder Gap Audit across all four zones:
+
+**CO-FOUNDER GAP AUDIT SUMMARY**
+Overall Gap Risk: [Low / Medium / High / Critical] — [one sentence on the biggest immediate risk]
+
+**ZONE 1: LEGAL STRUCTURE GAP — Score X/10**
+[Is their current structure appropriate for their stage, location, and business model? What are the specific risks of their current choice? What should they change or confirm, and why?]
+
+**ZONE 2: BRAND POSITIONING GAP — Score X/10**
+[Based on what they do — is their likely positioning strong or weak? What are the typical positioning mistakes businesses like theirs make? What would make their brand immediately more competitive?]
+
+**ZONE 3: PRICING ARCHITECTURE GAP — Score X/10**
+[How they set prices reveals whether they are capturing value or leaving money on the table. Diagnose their pricing approach and give a specific recommendation for how they should restructure it — with example pricing model]
+
+**ZONE 4: OPERATIONAL INFRASTRUCTURE GAP — Score X/10**
+[What operational documents, processes, and protections are they missing that could expose them to risk? List the three most critical missing infrastructure items specific to their business type]
+
+**YOUR PRIORITY CLOSE ORDER**
+[Which gap to close first, second, third, fourth — with specific reasoning based on their current stage and risk profile]
+
+**THE ONE THING TO DO IN THE NEXT 7 DAYS**
+[The single highest-impact action to close the most dangerous gap — specific, actionable, free or low-cost]
+
+Be specific to their business type, location, and stage. No generic small business advice.`;
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, messages: [{ role: 'user', content: prompt }] }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error?.message || 'API error');
+    showResult(d.content?.find(b => b.type === 'text')?.text || '');
+  } catch(e) { showErr('Something went wrong: ' + e.message); }
+  finally { clearInterval(mi); hideLoad(); document.getElementById('auditBtn').disabled = false; }
+}
+function showLoad() { document.getElementById('loading').classList.add('active'); document.getElementById('loadingText').textContent = msgs[0]; }
+function hideLoad() { document.getElementById('loading').classList.remove('active'); }
+function showErr(m) { const e = document.getElementById('error'); e.textContent = m; e.classList.add('active'); }
+function clearErr() { document.getElementById('error').classList.remove('active'); }
+function showResult(t) { document.getElementById('resultText').textContent = t; document.getElementById('rts').textContent = new Date().toLocaleTimeString(); document.getElementById('result').classList.add('active'); document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+function copyRes() { navigator.clipboard.writeText(document.getElementById('resultText').textContent).then(() => { const b = event.target; b.textContent = '✓ Copied!'; setTimeout(() => b.textContent = '📋 Copy audit', 2000); }); }
+function resetForm() { document.getElementById('business').value = ''; document.getElementById('location').value = ''; document.getElementById('pricing').value = ''; document.getElementById('operations').value = ''; document.getElementById('result').classList.remove('active'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+</script>
+</body>
+</html>
